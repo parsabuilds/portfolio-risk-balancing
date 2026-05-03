@@ -1,0 +1,915 @@
+{
+  "profiles": {
+    "Conservative Retiree": {
+      "profile": {
+        "risk_tolerance": 2,
+        "horizon_years": 5,
+        "liquidity_need": 0.3,
+        "accepts_speculative": false
+      },
+      "strategies": [
+        {
+          "name": "Rule-Based",
+          "weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.33913043478260874,
+            0.22608695652173916,
+            0.02173913043478261,
+            0.02173913043478261,
+            0.391304347826087,
+            0.0
+          ],
+          "expected_return": 0.036000000000000004,
+          "volatility": 0.03531689646335594,
+          "sharpe": 0.31146564680204475,
+          "hhi": 0.32018903591682424,
+          "effective_n": 3.1231550360136966,
+          "stress_return": 0.01782608695652174,
+          "reasoning": [
+            "R1: risk_tolerance=2 -> base mix equity 20%, bond 55%, alt 5%, cash 20%.",
+            "R2: liquidity_need=30% >= 20% -> shift 25% from equities into cash.",
+            "R3: horizon=5y < 7 -> move 10% from equities into bonds (volatility hasn't time to mean-revert).",
+            "R4: speculative filter -> exclude Bitcoin (accepts_speculative=False, risk=2).",
+            "R5: within-class distribution applied; 4 rules fired."
+          ],
+          "extra": {}
+        },
+        {
+          "name": "Fuzzy",
+          "weights": [
+            0.07064654069958747,
+            0.05341567711432222,
+            0.06441302240256504,
+            0.048667616926382475,
+            0.28,
+            0.21000000000000002,
+            0.025,
+            0.025,
+            0.22285714285714286,
+            0.0
+          ],
+          "expected_return": 0.051279531242897664,
+          "volatility": 0.05395526333318862,
+          "sharpe": 0.4870614953839501,
+          "hhi": 0.18777704878917548,
+          "effective_n": 5.325464461435532,
+          "stress_return": -0.05952142857142857,
+          "reasoning": [
+            "Memberships: risk={'low': 0.75, 'med': 0.0, 'high': 0.0}, horizon={'short': 0.38, 'med': 0.0, 'long': 0.0}, liquidity={'low': 0.0, 'med': 0.33, 'high': 0.33}.",
+            "3 rules fired; defuzzified targets: equity 24%, bond 49%, alt 5%, cash 22%"
+          ],
+          "extra": {}
+        },
+        {
+          "name": "Mean-Variance",
+          "weights": [
+            0.32381529521227576,
+            0.00020103210060521713,
+            0.0,
+            0.0,
+            0.21115795651199168,
+            0.13150856695819477,
+            2.034022567889114e-17,
+            0.08331714921693252,
+            0.25,
+            0.0
+          ],
+          "expected_return": 0.05720204308505489,
+          "volatility": 0.056613429970579124,
+          "sharpe": 0.5688057251042667,
+          "hhi": 0.23618031896267355,
+          "effective_n": 4.234053050618677,
+          "stress_return": -0.07576985280276731,
+          "reasoning": [
+            "Map risk_tolerance=2 -> risk-aversion \u03bb=9.",
+            "Speculative filter: Bitcoin excluded (bound=0).",
+            "Liquidity constraint: cash >= 25%.",
+            "SLSQP solution: E[R]=5.72%, \u03c3=5.66%, utility=0.0428."
+          ],
+          "extra": {
+            "lambda": 9
+          }
+        },
+        {
+          "name": "CSP+Search",
+          "weights": [
+            0.18499999999999994,
+            0.0,
+            0.0,
+            0.0,
+            0.2440000000000001,
+            0.24600000000000005,
+            0.0375,
+            0.0375,
+            0.25,
+            0.0
+          ],
+          "expected_return": 0.05084000000000001,
+          "volatility": 0.047311222453029045,
+          "sharpe": 0.5461706263382682,
+          "hhi": 0.21958950000000005,
+          "effective_n": 4.553951805528041,
+          "stress_return": -0.04507499999999998,
+          "reasoning": [
+            "Class bounds: equity [7%, 28%], bond [49%, 100%], alt [0%, 30%], cash [25%, 100%]",
+            "Backtracking found a feasible seed.",
+            "Hill-climbed for 4000 steps; 1 improvements; final utility = 0.0408."
+          ],
+          "extra": {
+            "accepted_moves": 1
+          }
+        },
+        {
+          "name": "Genetic",
+          "weights": [
+            0.09612419364730873,
+            0.08646514180608451,
+            0.07460343833521098,
+            0.06164268217558922,
+            0.11523090729838907,
+            0.1203319180105643,
+            0.08635862888677698,
+            0.1080153143091668,
+            0.2512277755309095,
+            0.0
+          ],
+          "expected_return": 0.059570168610090866,
+          "volatility": 0.07158716763885285,
+          "sharpe": 0.48291013250436843,
+          "hhi": 0.13608002322476026,
+          "effective_n": 7.348617205541792,
+          "stress_return": -0.09544681168558379,
+          "reasoning": [
+            "Population=80, generations=200, \u03bb=9.",
+            "Fitness = utility \u2212 0.5\u00b7HHI \u2212 liquidity-shortfall penalty \u2212 BTC-block penalty \u2212 cap-overshoot penalty.",
+            "Best fitness improved from -0.0586 to -0.0315 (46.2% gain)."
+          ],
+          "extra": {
+            "lambda": 9
+          }
+        }
+      ]
+    },
+    "Moderate Professional": {
+      "profile": {
+        "risk_tolerance": 6,
+        "horizon_years": 15,
+        "liquidity_need": 0.1,
+        "accepts_speculative": true
+      },
+      "strategies": [
+        {
+          "name": "Rule-Based",
+          "weights": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.1,
+            0.025,
+            0.025,
+            0.05,
+            0.05
+          ],
+          "expected_return": 0.08299999999999999,
+          "volatility": 0.12337150704275278,
+          "sharpe": 0.4701247588707889,
+          "hhi": 0.12875,
+          "effective_n": 7.766990291262136,
+          "stress_return": -0.20249999999999999,
+          "reasoning": [
+            "R1: risk_tolerance=6 -> base mix equity 60%, bond 25%, alt 10%, cash 5%.",
+            "R5: within-class distribution applied; 1 rules fired."
+          ],
+          "extra": {}
+        },
+        {
+          "name": "Fuzzy",
+          "weights": [
+            0.16384890463458535,
+            0.12388575716273525,
+            0.1493916483432984,
+            0.11287368985938101,
+            0.17142857142857137,
+            0.12857142857142853,
+            0.049999999999999996,
+            0.049999999999999996,
+            0.049999999999999996,
+            0.0
+          ],
+          "expected_return": 0.0714895324437256,
+          "volatility": 0.10145775761446726,
+          "sharpe": 0.45821565089564403,
+          "hhi": 0.13067084618187585,
+          "effective_n": 7.6528164408466255,
+          "stress_return": -0.16525000000000004,
+          "reasoning": [
+            "Memberships: risk={'low': 0.0, 'med': 0.8, 'high': 0.0}, horizon={'short': 0.0, 'med': 0.62, 'long': 0.0}, liquidity={'low': 0.33, 'med': 0.33, 'high': 0.0}.",
+            "1 rules fired; defuzzified targets: equity 55%, bond 30%, alt 10%, cash 5%"
+          ],
+          "extra": {}
+        },
+        {
+          "name": "Mean-Variance",
+          "weights": [
+            0.46484775972230863,
+            1.1876079546863092e-16,
+            5.435410422530844e-18,
+            0.0,
+            0.15525568126230818,
+            0.23965601900226874,
+            0.0,
+            0.08745452000093862,
+            0.0,
+            0.05278602001217558
+          ],
+          "expected_return": 0.08190802936962063,
+          "volatility": 0.09839596801791434,
+          "sharpe": 0.5783573302440578,
+          "hhi": 0.3080574307044087,
+          "effective_n": 3.246147959208077,
+          "stress_return": -0.149203651917395,
+          "reasoning": [
+            "Map risk_tolerance=6 -> risk-aversion \u03bb=5.",
+            "SLSQP solution: E[R]=8.19%, \u03c3=9.84%, utility=0.0577."
+          ],
+          "extra": {
+            "lambda": 5
+          }
+        },
+        {
+          "name": "CSP+Search",
+          "weights": [
+            0.2875,
+            0.03749999999999998,
+            0.03749999999999998,
+            0.03749999999999998,
+            0.10000000000000002,
+            0.25000000000000006,
+            0.049999999999999996,
+            0.1,
+            0.05,
+            0.049999999999999996
+          ],
+          "expected_return": 0.078375,
+          "volatility": 0.09687809390220782,
+          "sharpe": 0.5509501462103353,
+          "hhi": 0.176875,
+          "effective_n": 5.6537102473498235,
+          "stress_return": -0.13924999999999996,
+          "reasoning": [
+            "Class bounds: equity [38%, 57%], bond [25%, 100%], alt [0%, 30%], cash [5%, 100%]",
+            "Backtracking found a feasible seed.",
+            "Hill-climbed for 4000 steps; 6 improvements; final utility = 0.0549."
+          ],
+          "extra": {
+            "accepted_moves": 6
+          }
+        },
+        {
+          "name": "Genetic",
+          "weights": [
+            0.11532430833667899,
+            0.10362308787299553,
+            0.0876869277076929,
+            0.07401441585642207,
+            0.11701917175364641,
+            0.11837466192804295,
+            0.1012758100285706,
+            0.1091841162457388,
+            0.10723710811357716,
+            0.06626039215663457
+          ],
+          "expected_return": 0.07967271552129224,
+          "volatility": 0.10869832946034806,
+          "sharpe": 0.5029765939616968,
+          "hhi": 0.10297881648615752,
+          "effective_n": 9.710735024172866,
+          "stress_return": -0.15433655451654965,
+          "reasoning": [
+            "Population=80, generations=200, \u03bb=5.",
+            "Fitness = utility \u2212 0.5\u00b7HHI \u2212 liquidity-shortfall penalty \u2212 BTC-block penalty \u2212 cap-overshoot penalty.",
+            "Best fitness improved from -0.0109 to -0.0014 (87.6% gain)."
+          ],
+          "extra": {
+            "lambda": 5
+          }
+        }
+      ]
+    },
+    "Aggressive Student": {
+      "profile": {
+        "risk_tolerance": 9,
+        "horizon_years": 30,
+        "liquidity_need": 0.05,
+        "accepts_speculative": true
+      },
+      "strategies": [
+        {
+          "name": "Rule-Based",
+          "weights": [
+            0.205,
+            0.205,
+            0.205,
+            0.205,
+            0.03,
+            0.020000000000000004,
+            0.03,
+            0.03,
+            0.01,
+            0.06
+          ],
+          "expected_return": 0.09734999999999999,
+          "volatility": 0.16268984898419445,
+          "sharpe": 0.4447112124803122,
+          "hhi": 0.17489999999999994,
+          "effective_n": 5.71755288736421,
+          "stress_return": -0.27924999999999994,
+          "reasoning": [
+            "R1: risk_tolerance=9 -> base mix equity 82%, bond 5%, alt 12%, cash 1%.",
+            "R5: within-class distribution applied; 1 rules fired."
+          ],
+          "extra": {}
+        },
+        {
+          "name": "Fuzzy",
+          "weights": [
+            0.22164288190569367,
+            0.16758364241650006,
+            0.20208615703166186,
+            0.15268731864614452,
+            0.043428571428571434,
+            0.03257142857142858,
+            0.02,
+            0.02,
+            0.02,
+            0.12
+          ],
+          "expected_return": 0.10518194414725272,
+          "volatility": 0.1741936161572555,
+          "sharpe": 0.4603035743564072,
+          "hhi": 0.1599090152197276,
+          "effective_n": 6.25355611518163,
+          "stress_return": -0.28418,
+          "reasoning": [
+            "Memberships: risk={'low': 0.0, 'med': 0.0, 'high': 0.75}, horizon={'short': 0.0, 'med': 0.0, 'long': 1.0}, liquidity={'low': 0.67, 'med': 0.0, 'high': 0.0}.",
+            "3 rules fired; defuzzified targets: equity 74%, bond 8%, alt 16%, cash 2%"
+          ],
+          "extra": {}
+        },
+        {
+          "name": "Mean-Variance",
+          "weights": [
+            0.8123214388169351,
+            0.04054392684559514,
+            0.0,
+            4.502149521246056e-17,
+            7.909254848281754e-17,
+            0.0,
+            0.0,
+            5.963111948670273e-18,
+            3.352895218411422e-17,
+            0.14713463433746968
+          ],
+          "expected_return": 0.12247563441907641,
+          "volatility": 0.19141025358534355,
+          "sharpe": 0.5092498055524243,
+          "hhi": 0.6831585305872975,
+          "effective_n": 1.4637890844169368,
+          "stress_return": -0.32942692686749386,
+          "reasoning": [
+            "Map risk_tolerance=9 -> risk-aversion \u03bb=2.",
+            "SLSQP solution: E[R]=12.25%, \u03c3=19.14%, utility=0.0858."
+          ],
+          "extra": {
+            "lambda": 2
+          }
+        },
+        {
+          "name": "CSP+Search",
+          "weights": [
+            0.2925,
+            0.2925,
+            0.04249999999999997,
+            0.04249999999999997,
+            0.04200000000000004,
+            0.028000000000000025,
+            0.05,
+            0.05,
+            0.01,
+            0.15000000000000002
+          ],
+          "expected_return": 0.11584499999999999,
+          "volatility": 0.18564261605467908,
+          "sharpe": 0.4893542330455123,
+          "hhi": 0.20487299999999997,
+          "effective_n": 4.881072664528758,
+          "stress_return": -0.28184999999999993,
+          "reasoning": [
+            "Class bounds: equity [60%, 80%], bond [7%, 100%], alt [0%, 30%], cash [1%, 100%]",
+            "Backtracking found a feasible seed.",
+            "Hill-climbed for 4000 steps; 9 improvements; final utility = 0.0814."
+          ],
+          "extra": {
+            "accepted_moves": 9
+          }
+        },
+        {
+          "name": "Genetic",
+          "weights": [
+            0.11746691029235377,
+            0.11664159617941938,
+            0.09173341372831756,
+            0.09017886849138286,
+            0.08692324489210702,
+            0.09496335544353993,
+            0.10350864238576211,
+            0.09295949958635961,
+            0.0759362908867079,
+            0.1296881781140499
+          ],
+          "expected_return": 0.09514441668448334,
+          "volatility": 0.1473707029390205,
+          "sharpe": 0.4759726002902213,
+          "hhi": 0.10246552529728298,
+          "effective_n": 9.759380016827148,
+          "stress_return": -0.20069539702339095,
+          "reasoning": [
+            "Population=80, generations=200, \u03bb=2.",
+            "Fitness = utility \u2212 0.5\u00b7HHI \u2212 liquidity-shortfall penalty \u2212 BTC-block penalty \u2212 cap-overshoot penalty.",
+            "Best fitness improved from 0.0160 to 0.0222 (39.1% gain)."
+          ],
+          "extra": {
+            "lambda": 2
+          }
+        }
+      ]
+    }
+  },
+  "sensitivity": {
+    "Rule-Based": [
+      {
+        "R": 1,
+        "exposure": {
+          "equity": 0.1,
+          "bond": 0.55,
+          "alt": 0.05,
+          "cash": 0.3
+        }
+      },
+      {
+        "R": 2,
+        "exposure": {
+          "equity": 0.2,
+          "bond": 0.55,
+          "alt": 0.05,
+          "cash": 0.2
+        }
+      },
+      {
+        "R": 3,
+        "exposure": {
+          "equity": 0.3,
+          "bond": 0.5,
+          "alt": 0.07,
+          "cash": 0.13
+        }
+      },
+      {
+        "R": 4,
+        "exposure": {
+          "equity": 0.4,
+          "bond": 0.45000000000000007,
+          "alt": 0.07000000000000002,
+          "cash": 0.08000000000000002
+        }
+      },
+      {
+        "R": 5,
+        "exposure": {
+          "equity": 0.5,
+          "bond": 0.35,
+          "alt": 0.1,
+          "cash": 0.05
+        }
+      },
+      {
+        "R": 6,
+        "exposure": {
+          "equity": 0.6,
+          "bond": 0.25,
+          "alt": 0.1,
+          "cash": 0.05
+        }
+      },
+      {
+        "R": 7,
+        "exposure": {
+          "equity": 0.7000000000000001,
+          "bond": 0.18000000000000002,
+          "alt": 0.09000000000000001,
+          "cash": 0.030000000000000002
+        }
+      },
+      {
+        "R": 8,
+        "exposure": {
+          "equity": 0.78,
+          "bond": 0.1,
+          "alt": 0.1,
+          "cash": 0.02
+        }
+      },
+      {
+        "R": 9,
+        "exposure": {
+          "equity": 0.82,
+          "bond": 0.05,
+          "alt": 0.12,
+          "cash": 0.01
+        }
+      },
+      {
+        "R": 10,
+        "exposure": {
+          "equity": 0.85,
+          "bond": 0.02,
+          "alt": 0.12,
+          "cash": 0.01
+        }
+      }
+    ],
+    "Fuzzy": [
+      {
+        "R": 1,
+        "exposure": {
+          "equity": 0.40000000000000013,
+          "bond": 0.29999999999999993,
+          "alt": 0.1,
+          "cash": 0.2
+        }
+      },
+      {
+        "R": 2,
+        "exposure": {
+          "equity": 0.20000000000000007,
+          "bond": 0.5499999999999998,
+          "alt": 0.049999999999999996,
+          "cash": 0.19999999999999998
+        }
+      },
+      {
+        "R": 3,
+        "exposure": {
+          "equity": 0.19999999999999998,
+          "bond": 0.5499999999999998,
+          "alt": 0.04999999999999999,
+          "cash": 0.19999999999999996
+        }
+      },
+      {
+        "R": 4,
+        "exposure": {
+          "equity": 0.41538461538461546,
+          "bond": 0.3961538461538461,
+          "alt": 0.08076923076923077,
+          "cash": 0.1076923076923077
+        }
+      },
+      {
+        "R": 5,
+        "exposure": {
+          "equity": 0.55,
+          "bond": 0.29999999999999993,
+          "alt": 0.09999999999999999,
+          "cash": 0.049999999999999996
+        }
+      },
+      {
+        "R": 6,
+        "exposure": {
+          "equity": 0.55,
+          "bond": 0.29999999999999993,
+          "alt": 0.09999999999999999,
+          "cash": 0.049999999999999996
+        }
+      },
+      {
+        "R": 7,
+        "exposure": {
+          "equity": 0.6384615384615386,
+          "bond": 0.2115384615384615,
+          "alt": 0.11153846153846154,
+          "cash": 0.03846153846153847
+        }
+      },
+      {
+        "R": 8,
+        "exposure": {
+          "equity": 0.78,
+          "bond": 0.06999999999999999,
+          "alt": 0.12999999999999998,
+          "cash": 0.019999999999999997
+        }
+      },
+      {
+        "R": 9,
+        "exposure": {
+          "equity": 0.78,
+          "bond": 0.07,
+          "alt": 0.13,
+          "cash": 0.02
+        }
+      },
+      {
+        "R": 10,
+        "exposure": {
+          "equity": 0.40000000000000013,
+          "bond": 0.29999999999999993,
+          "alt": 0.1,
+          "cash": 0.2
+        }
+      }
+    ],
+    "Mean-Variance": [
+      {
+        "R": 1,
+        "exposure": {
+          "equity": 0.29091488656978215,
+          "bond": 0.4664309950377833,
+          "alt": 0.09180041203709358,
+          "cash": 0.15085370635534107
+        }
+      },
+      {
+        "R": 2,
+        "exposure": {
+          "equity": 0.32272016272748577,
+          "bond": 0.5166578469843153,
+          "alt": 0.10163736363092513,
+          "cash": 0.058984626657273796
+        }
+      },
+      {
+        "R": 3,
+        "exposure": {
+          "equity": 0.3531785455509526,
+          "bond": 0.5361946925215744,
+          "alt": 0.11062676192747303,
+          "cash": 0.0
+        }
+      },
+      {
+        "R": 4,
+        "exposure": {
+          "equity": 0.3797418652685181,
+          "bond": 0.5025636502604268,
+          "alt": 0.11769448447105488,
+          "cash": 4.8972056878454616e-17
+        }
+      },
+      {
+        "R": 5,
+        "exposure": {
+          "equity": 0.4152102410472761,
+          "bond": 0.457717326846126,
+          "alt": 0.127072432106598,
+          "cash": 2.3242584072658005e-18
+        }
+      },
+      {
+        "R": 6,
+        "exposure": {
+          "equity": 0.46484775972230874,
+          "bond": 0.3949117002645769,
+          "alt": 0.1402405400131142,
+          "cash": 0.0
+        }
+      },
+      {
+        "R": 7,
+        "exposure": {
+          "equity": 0.539329917871098,
+          "bond": 0.30072290997079015,
+          "alt": 0.15994717215811194,
+          "cash": 0.0
+        }
+      },
+      {
+        "R": 8,
+        "exposure": {
+          "equity": 0.6730599569037302,
+          "bond": 0.16784548992469772,
+          "alt": 0.15909455317157206,
+          "cash": 6.823697423080644e-17
+        }
+      },
+      {
+        "R": 9,
+        "exposure": {
+          "equity": 0.8528653656625302,
+          "bond": 7.909254848281754e-17,
+          "alt": 0.14713463433746968,
+          "cash": 3.352895218411422e-17
+        }
+      },
+      {
+        "R": 10,
+        "exposure": {
+          "equity": 0.6922020847044953,
+          "bond": 9.8879238130678e-17,
+          "alt": 0.3077979152955047,
+          "cash": 1.3010426069826053e-17
+        }
+      }
+    ],
+    "CSP+Search": [
+      {
+        "R": 1,
+        "exposure": {
+          "equity": 0.4,
+          "bond": 0.2,
+          "alt": 0.30000000000000004,
+          "cash": 0.1
+        }
+      },
+      {
+        "R": 2,
+        "exposure": {
+          "equity": 0.4,
+          "bond": 0.2,
+          "alt": 0.30000000000000004,
+          "cash": 0.1
+        }
+      },
+      {
+        "R": 3,
+        "exposure": {
+          "equity": 0.29999999999999993,
+          "bond": 0.45000000000000007,
+          "alt": 0.15,
+          "cash": 0.1
+        }
+      },
+      {
+        "R": 4,
+        "exposure": {
+          "equity": 0.2749999999999999,
+          "bond": 0.525,
+          "alt": 0.15,
+          "cash": 0.05
+        }
+      },
+      {
+        "R": 5,
+        "exposure": {
+          "equity": 0.33999999999999986,
+          "bond": 0.4600000000000002,
+          "alt": 0.15,
+          "cash": 0.05
+        }
+      },
+      {
+        "R": 6,
+        "exposure": {
+          "equity": 0.3999999999999999,
+          "bond": 0.3500000000000001,
+          "alt": 0.19999999999999998,
+          "cash": 0.05
+        }
+      },
+      {
+        "R": 7,
+        "exposure": {
+          "equity": 0.4599999999999998,
+          "bond": 0.29000000000000015,
+          "alt": 0.2,
+          "cash": 0.05
+        }
+      },
+      {
+        "R": 8,
+        "exposure": {
+          "equity": 0.5699999999999998,
+          "bond": 0.18000000000000016,
+          "alt": 0.2,
+          "cash": 0.05
+        }
+      },
+      {
+        "R": 9,
+        "exposure": {
+          "equity": 0.6299999999999999,
+          "bond": 0.07000000000000006,
+          "alt": 0.25,
+          "cash": 0.05
+        }
+      },
+      {
+        "R": 10,
+        "exposure": {
+          "equity": 0.69,
+          "bond": 0.010000000000000009,
+          "alt": 0.25,
+          "cash": 0.05
+        }
+      }
+    ],
+    "Genetic": [
+      {
+        "R": 1,
+        "exposure": {
+          "equity": 0.32489565540431153,
+          "bond": 0.2881011322315428,
+          "alt": 0.2458943132477594,
+          "cash": 0.14110889911638635
+        }
+      },
+      {
+        "R": 2,
+        "exposure": {
+          "equity": 0.33645261350631095,
+          "bond": 0.2784271795579356,
+          "alt": 0.24987815499524912,
+          "cash": 0.1352420519405043
+        }
+      },
+      {
+        "R": 3,
+        "exposure": {
+          "equity": 0.34611034916203204,
+          "bond": 0.2699639791567471,
+          "alt": 0.2548870213492475,
+          "cash": 0.12903865033197323
+        }
+      },
+      {
+        "R": 4,
+        "exposure": {
+          "equity": 0.3573695919213677,
+          "bond": 0.25947785259757805,
+          "alt": 0.26100916167551175,
+          "cash": 0.12214339380554236
+        }
+      },
+      {
+        "R": 5,
+        "exposure": {
+          "equity": 0.3683249812025311,
+          "bond": 0.2490555604633036,
+          "alt": 0.26707648926687116,
+          "cash": 0.11554296906729428
+        }
+      },
+      {
+        "R": 6,
+        "exposure": {
+          "equity": 0.38064873977378955,
+          "bond": 0.23539383368168937,
+          "alt": 0.27672031843094397,
+          "cash": 0.10723710811357716
+        }
+      },
+      {
+        "R": 7,
+        "exposure": {
+          "equity": 0.3942189733514135,
+          "bond": 0.22063515022215419,
+          "alt": 0.28720521369612995,
+          "cash": 0.09794066273030237
+        }
+      },
+      {
+        "R": 8,
+        "exposure": {
+          "equity": 0.405631922106608,
+          "bond": 0.20329201034773753,
+          "alt": 0.30360766254015276,
+          "cash": 0.08746840500550171
+        }
+      },
+      {
+        "R": 9,
+        "exposure": {
+          "equity": 0.41693159517539374,
+          "bond": 0.1815959176464269,
+          "alt": 0.32556742770392094,
+          "cash": 0.07590505947425859
+        }
+      },
+      {
+        "R": 10,
+        "exposure": {
+          "equity": 0.42559618308150865,
+          "bond": 0.15327986944215838,
+          "alt": 0.36099458730594425,
+          "cash": 0.060129360170388745
+        }
+      }
+    ]
+  }
+}
